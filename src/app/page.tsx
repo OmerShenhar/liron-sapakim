@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { ChatShell } from "@/components/chat/ChatShell";
 
 export default function Home() {
@@ -13,7 +15,14 @@ export default function Home() {
           </span>
         </div>
         <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
-          Search the supplier database and add new suppliers, in plain language.
+          Search the supplier database and add new suppliers, in plain language.{" "}
+          <Link
+            href="/suppliers"
+            className="text-accent underline-offset-2 hover:underline"
+          >
+            Browse the suppliers table
+          </Link>
+          .
         </p>
       </header>
 

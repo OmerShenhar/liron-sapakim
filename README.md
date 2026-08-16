@@ -29,9 +29,43 @@ npm run dev
 
 Open http://localhost:3000.
 
-The app renders without valid Supabase credentials — nothing reads from
-Supabase yet. The clients in `src/lib/supabase/` throw a descriptive error the
-first time they are called with the env vars unset.
+## Supabase setup
+
+1. **Environment variables.** From the Supabase dashboard, Project Settings →
+   API, copy the project URL and the **publishable** key into `.env.local`:
+
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   ```
+
+   Restart the dev server afterwards — Next.js inlines `NEXT_PUBLIC_*` at build
+   time, so a running server will not pick up changes.
+
+2. **Create the table.** Paste `supabase/migrations/0001_create_suppliers.sql`
+   into the SQL editor and run it. It creates `public.suppliers`, enables Row
+   Level Security, and adds a read policy.
+
+3. **Optional sample data.** Run `supabase/seed.sql` for five example
+   suppliers.
+
+4. **Check it.** Visit `/suppliers`. The page reads the table on the server and
+   lists every row. If something is wrong it tells you what — missing env vars,
+   missing table, unreachable project, or a rejected key.
+
+### On keys and security
+
+Only the publishable key is used, on both the server and the browser. It is
+designed to be public and is constrained entirely by your RLS policies. The
+service-role key is **not** used anywhere and must never be added with a
+`NEXT_PUBLIC_` prefix — that prefix inlines the value into the browser bundle.
+
+⚠️ The migration's read policy grants `select` to the `anon` role, which makes
+every supplier row readable by anyone who can load the site. That is acceptable
+for seed data during development. **Before entering real supplier contact
+details, switch to the authenticated-only policy** commented in the migration
+and add sign-in. No insert, update or delete policy exists, so writes are
+rejected for now.
 
 ## Scripts
 
@@ -61,21 +95,30 @@ to `src/*`.
 │   ├── app/
 │   │   ├── layout.tsx          Root layout, fonts, metadata
 │   │   ├── page.tsx            Homepage — heading + chat placeholder
+│   │   ├── suppliers/page.tsx  Reads and lists every supplier
 │   │   ├── globals.css         Tailwind import and design tokens
 │   │   └── favicon.ico
-│   ├── components/chat/
-│   │   ├── ChatShell.tsx       Chat container, local message state
-│   │   ├── Composer.tsx        Auto-growing input, Enter to send
-│   │   ├── MessageBubble.tsx   User/agent bubbles, typing indicator
-│   │   └── EmptyState.tsx      Intro copy and suggestion chips
+│   ├── components/
+│   │   ├── chat/
+│   │   │   ├── ChatShell.tsx       Chat container, local message state
+│   │   │   ├── Composer.tsx        Auto-growing input, Enter to send
+│   │   │   ├── MessageBubble.tsx   User/agent bubbles, typing indicator
+│   │   │   └── EmptyState.tsx      Intro copy and suggestion chips
+│   │   └── suppliers/
+│   │       └── SupplierTable.tsx   Table rendering of supplier rows
 │   ├── lib/
 │   │   ├── env.ts              Env var access with clear errors
+│   │   ├── suppliers.ts        listSuppliers() — row mapping, error hints
 │   │   └── supabase/
 │   │       ├── client.ts       Browser Supabase client
-│   │       └── server.ts       Server Supabase client (per request)
+│   │       ├── server.ts       Server Supabase client (per request)
+│   │       └── types.ts        Database types matching the migration
 │   └── types/
 │       ├── chat.ts             ChatMessage / ChatRole
-│       └── supplier.ts         Supplier domain model (not yet a table)
+│       └── supplier.ts         Supplier domain model
+├── supabase/
+│   ├── migrations/             SQL to run in the Supabase SQL editor
+│   └── seed.sql                Optional sample suppliers
 ├── public/                     Static assets, served from /
 ├── .env.example                Copy to .env.local
 ├── next.config.ts
@@ -93,8 +136,8 @@ across a reload.
 
 ## Next milestones
 
-1. Supabase `suppliers` table, migrations, and typed queries.
+1. ~~Supabase `suppliers` table, migrations, and typed queries.~~ Done.
 2. Supplier search backed by the database.
 3. OpenAI-driven agent with search and create tools.
-4. Authentication.
+4. Authentication, and tightening the RLS read policy.
 5. Vercel deployment.

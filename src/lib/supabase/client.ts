@@ -1,13 +1,18 @@
 import { createBrowserClient } from "@supabase/ssr";
 
-import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/env";
+import { getSupabasePublishableKey, getSupabaseUrl } from "@/lib/env";
+import type { Database } from "@/lib/supabase/types";
 
 /**
- * Supabase client for use in Client Components.
+ * Supabase client for Client Components.
  *
- * Nothing in the app calls this yet — it is here so the data layer has a single
- * entry point once the supplier table exists.
+ * Uses the publishable key, which is designed to ship to the browser and is
+ * only as permissive as your Row Level Security policies allow. Never pass a
+ * service-role key here.
  */
 export function createClient() {
-  return createBrowserClient(getSupabaseUrl(), getSupabaseAnonKey());
+  return createBrowserClient<Database>(
+    getSupabaseUrl(),
+    getSupabasePublishableKey(),
+  );
 }
