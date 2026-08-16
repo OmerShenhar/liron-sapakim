@@ -42,24 +42,37 @@ first time they are called with the env vars unset.
 
 ## Layout
 
+Source lives under `src/` (the `--src-dir` Next.js layout), which keeps it
+separate from the config files at the repo root. The `@/*` import alias resolves
+to `src/*`.
+
 ```
-src/
-  app/
-    layout.tsx              Root layout, fonts, metadata
-    page.tsx                Homepage — heading + chat placeholder
-    globals.css             Tailwind import and design tokens
-  components/chat/
-    ChatShell.tsx           Chat container, local message state
-    Composer.tsx            Auto-growing input, Enter to send
-    MessageBubble.tsx       User/agent bubbles, typing indicator
-    EmptyState.tsx          Intro copy and suggestion chips
-  lib/
-    env.ts                  Env var access with clear errors
-    supabase/client.ts      Browser Supabase client
-    supabase/server.ts      Server Supabase client (per request)
-  types/
-    chat.ts                 ChatMessage / ChatRole
-    supplier.ts             Supplier domain model (not yet a table)
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx          Root layout, fonts, metadata
+│   │   ├── page.tsx            Homepage — heading + chat placeholder
+│   │   ├── globals.css         Tailwind import and design tokens
+│   │   └── favicon.ico
+│   ├── components/chat/
+│   │   ├── ChatShell.tsx       Chat container, local message state
+│   │   ├── Composer.tsx        Auto-growing input, Enter to send
+│   │   ├── MessageBubble.tsx   User/agent bubbles, typing indicator
+│   │   └── EmptyState.tsx      Intro copy and suggestion chips
+│   ├── lib/
+│   │   ├── env.ts              Env var access with clear errors
+│   │   └── supabase/
+│   │       ├── client.ts       Browser Supabase client
+│   │       └── server.ts       Server Supabase client (per request)
+│   └── types/
+│       ├── chat.ts             ChatMessage / ChatRole
+│       └── supplier.ts         Supplier domain model (not yet a table)
+├── public/                     Static assets, served from /
+├── .env.example                Copy to .env.local
+├── next.config.ts
+├── postcss.config.mjs
+├── eslint.config.mjs
+├── tsconfig.json
+└── package.json
 ```
 
 ## What the chat does today
