@@ -1,6 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr";
 
-import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/env";
+import { getSupabasePublishableKey, getSupabaseUrl } from "@/lib/env";
 
 /**
  * Supabase client for use in Client Components.
@@ -9,5 +9,5 @@ import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/env";
  * entry point once the supplier table exists.
  */
 export function createClient() {
-  return createBrowserClient(getSupabaseUrl(), getSupabaseAnonKey());
+  return createBrowserClient(getSupabaseUrl(), getSupabasePublishableKey());
 }

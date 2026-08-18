@@ -31,6 +31,21 @@ The app renders without valid Supabase credentials — nothing reads from
 Supabase yet. The clients in `src/lib/supabase/` throw a descriptive error the
 first time they are called with the env vars unset.
 
+### Environment variables
+
+`.env.local` is git-ignored; `.env.example` lists every name with placeholder
+values. Only `NEXT_PUBLIC_*` variables reach the browser — the WhatsApp
+credentials are unprefixed on purpose and stay on the server.
+
+| Variable                               | Scope   | Used by                    |
+| -------------------------------------- | ------- | -------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Browser | `src/lib/env.ts`           |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser | `src/lib/env.ts`           |
+| `WHATSAPP_ACCESS_TOKEN`                | Server  | `src/lib/whatsapp/env.ts`  |
+| `WHATSAPP_PHONE_NUMBER_ID`             | Server  | `src/lib/whatsapp/env.ts`  |
+| `WHATSAPP_BUSINESS_ACCOUNT_ID`         | Server  | `src/lib/whatsapp/env.ts`  |
+| `WHATSAPP_WEBHOOK_VERIFY_TOKEN`        | Server  | `src/lib/whatsapp/env.ts`  |
+
 ## Scripts
 
 | Command         | Does                          |
@@ -49,6 +64,8 @@ to `src/*`.
 ```
 ├── src/
 │   ├── app/
+│   │   ├── api/whatsapp/webhook/
+│   │   │   └── route.ts        Meta webhook: GET verify, POST log-only
 │   │   ├── layout.tsx          Root layout, fonts, metadata
 │   │   ├── page.tsx            Homepage — heading + chat placeholder
 │   │   ├── globals.css         Tailwind import and design tokens
@@ -60,9 +77,11 @@ to `src/*`.
 │   │   └── EmptyState.tsx      Intro copy and suggestion chips
 │   ├── lib/
 │   │   ├── env.ts              Env var access with clear errors
-│   │   └── supabase/
-│   │       ├── client.ts       Browser Supabase client
-│   │       └── server.ts       Server Supabase client (per request)
+│   │   ├── supabase/
+│   │   │   ├── client.ts       Browser Supabase client
+│   │   │   └── server.ts       Server Supabase client (per request)
+│   │   └── whatsapp/
+│   │       └── env.ts          WhatsApp Cloud API credentials (server only)
 │   └── types/
 │       ├── chat.ts             ChatMessage / ChatRole
 │       └── supplier.ts         Supplier domain model (not yet a table)
